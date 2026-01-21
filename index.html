@@ -6,274 +6,680 @@
   <title>FinRL Learning Roadmap</title>
 
   <style>
-    /* ====== GLOBAL ====== */
-    body {
-      margin: 0;
-      padding: 32px;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #f8fafc, #eef2ff);
+    :root{
+      --bgA:#0b1224;
+      --bgB:#111a33;
+      --bgGlow: rgba(99,102,241,0.24);
+
+      --card:#0e1730;
+      --ink:#eef2ff;
+      --muted:#cbd5e1;
+      --line: rgba(255,255,255,0.10);
+
+      --blue1:#60a5fa;
+      --blue2:#a78bfa;
+
+      --dockBg: rgba(14, 23, 48, 0.92);
+      --dockBorder: rgba(255,255,255,0.14);
+
+      --trailBase: rgba(167,139,250,0.16);
+      --trailProg: rgba(96,165,250,0.55);
+
+      --shadowBoard: 0 26px 70px rgba(0,0,0,0.55);
+      --shadowDock: 0 18px 48px rgba(0,0,0,0.55);
+    }
+
+    body.light{
+      --bgA:#2a1b5f;
+      --bgB:#1a2a6c;
+      --bgGlow: rgba(34,211,238,0.18);
+
+      --card: rgba(255,255,255,0.10);
+      --ink:#f8fafc;
+      --muted:#e2e8f0;
+      --line: rgba(255,255,255,0.16);
+
+      --dockBg: rgba(0,0,0,0.28);
+      --dockBorder: rgba(255,255,255,0.18);
+
+      --trailBase: rgba(34,211,238,0.18);
+      --trailProg: rgba(167,139,250,0.62);
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color: #0f172a;
+
+      background:
+        radial-gradient(900px 500px at 18% 18%, var(--bgGlow), transparent 60%),
+        radial-gradient(900px 500px at 82% 22%, rgba(59,130,246,0.20), transparent 60%),
+        linear-gradient(135deg, var(--bgA), var(--bgB));
+
+      padding: 22px 18px 190px; /* reserve for dock */
     }
 
-    .container {
-      max-width: 1800px;
+    .wrap{
+      max-width: 1900px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 22px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 14px;
     }
 
-    h1 {
-      font-size: clamp(28px, 3vw, 42px);
-      font-weight: 800;
-      margin: 0;
+    h1{
+      margin: 6px 0 0;
+      font-size: clamp(28px, 2.4vw, 42px);
+      font-weight: 950;
       letter-spacing: -0.02em;
+      text-align:center;
+      text-shadow: 0 10px 28px rgba(0,0,0,0.35);
     }
 
-    /* ====== BOARD ====== */
-    .board {
+    .board{
       position: relative;
-      width: min(96vw, 1750px);
-      background: white;
-      border-radius: 22px;
+      width: min(94vw, 1500px);
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow:
-        0 20px 40px rgba(15, 23, 42, 0.18),
-        0 8px 16px rgba(15, 23, 42, 0.08);
+      background: var(--card);
+      box-shadow: var(--shadowBoard);
+      border: 1px solid var(--line);
+      max-height: calc(100vh - 280px);
     }
 
-    .board img {
+    .board img{
       width: 100%;
       height: auto;
-      display: block;
-      user-select: none;
-      pointer-events: none;
+      max-height: calc(100vh - 280px);
+      display:block;
+      user-select:none;
+      pointer-events:none;
+      -webkit-user-drag:none;
+      filter: saturate(1.02) contrast(1.02);
     }
 
-    /* ====== AVATAR ====== */
-    .avatar {
-      position: absolute;
+    /* Trail overlay */
+    .trail{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index: 2;
+      opacity: 0.85;
+      mix-blend-mode: screen;
+    }
+
+    /* IMPORTANT: hotspots container cannot capture clicks outside its own buttons */
+    #hotspots{
+      position:absolute;
+      inset:0;
+      z-index: 3;
+      pointer-events: none; /* container is transparent to clicks */
+    }
+
+    .hotspot{
+      position:absolute;
       transform: translate(-50%, -50%);
-      width: clamp(48px, 4.5vw, 70px);
-      height: clamp(48px, 4.5vw, 70px);
+      width: clamp(28px, 2.4vw, 42px);
+      height: clamp(28px, 2.4vw, 42px);
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor:pointer;
+      outline: none;
+      padding: 0;
+      pointer-events: auto; /* only the button is clickable */
+    }
+
+    .hotspot:hover{
+      border-color: rgba(167,139,250,0.55);
+      box-shadow: 0 0 0 8px rgba(167,139,250,0.18);
+    }
+
+    .avatar{
+      position:absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(50px, 4vw, 70px);
+      height: clamp(50px, 4vw, 70px);
       border-radius: 50%;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      display: grid;
-      place-items: center;
-      font-size: clamp(24px, 2.8vw, 34px);
+      background: linear-gradient(135deg, var(--blue1), var(--blue2));
+      display:grid;
+      place-items:center;
+      font-size: clamp(22px, 1.9vw, 32px);
       color: white;
       box-shadow:
-        0 12px 26px rgba(37, 99, 235, 0.45),
-        inset 0 0 0 2px rgba(255,255,255,0.25);
+        0 18px 34px rgba(96,165,250,0.30),
+        0 18px 40px rgba(167,139,250,0.22);
+      border: 2px solid rgba(255,255,255,0.18);
       transition:
-        left 420ms cubic-bezier(.2,.8,.2,1),
-        top 420ms cubic-bezier(.2,.8,.2,1);
-      z-index: 10;
+        left 380ms cubic-bezier(.2,.8,.2,1),
+        top 380ms cubic-bezier(.2,.8,.2,1);
+      z-index: 4;
+      pointer-events:none; /* avatar never blocks clicks */
     }
 
-    .avatar::after {
-      content: "";
-      position: absolute;
-      inset: -8px;
+    .avatar::after{
+      content:"";
+      position:absolute;
+      inset:-8px;
       border-radius: 50%;
-      border: 3px solid rgba(79, 70, 229, 0.35);
-      animation: pulse 1.6s ease-in-out infinite;
+      border: 2px solid rgba(167,139,250,0.30);
+      animation: pulse 1.8s ease-in-out infinite;
+      pointer-events:none;
     }
 
-    @keyframes pulse {
-      0%   { transform: scale(0.95); opacity: 0.6; }
-      50%  { transform: scale(1.08); opacity: 0.25; }
-      100% { transform: scale(0.95); opacity: 0.6; }
+    @keyframes pulse{
+      0% { transform: scale(0.96); opacity: 0.65; }
+      50%{ transform: scale(1.10); opacity: 0.20; }
+      100%{ transform: scale(0.96); opacity: 0.65; }
     }
 
-    /* ====== TOOLTIP ====== */
-    .tooltip {
-      position: absolute;
-      transform: translate(-50%, -130%);
-      background: #0f172a;
-      color: white;
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: clamp(14px, 1.4vw, 18px);
-      font-weight: 600;
-      white-space: nowrap;
-      box-shadow: 0 14px 30px rgba(0,0,0,0.35);
-      z-index: 11;
-      pointer-events: none;
+    /* ===== Dock (always on top & clickable) ===== */
+    .dock{
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: clamp(26px, 7vh, 68px);
+      z-index: 9999;             /* ABOVE EVERYTHING */
+      display:flex;
+      justify-content:center;
+      padding: 0 14px;
+      pointer-events: auto;      /* ensure clickable */
     }
 
-    .tooltip::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -8px;
-      transform: translateX(-50%);
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      border-top: 8px solid #0f172a;
-    }
-
-    /* ====== CONTROLS ====== */
-    .controls {
-      display: flex;
+    .dock-inner{
+      width: min(1050px, 94vw);
+      background: var(--dockBg);
+      border: 1px solid var(--dockBorder);
+      border-radius: 18px;
+      box-shadow: var(--shadowDock);
+      padding: 14px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
       gap: 14px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 8px;
+      align-items:center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
-    button {
-      padding: 14px 24px;
+    .btnRow{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+    }
+
+    button.action{
+      padding: 14px 18px;
       border-radius: 14px;
       border: none;
       cursor: pointer;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: clamp(15px, 1.5vw, 18px);
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-weight: 950;
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+      white-space: nowrap;
+      color: var(--ink);
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
     }
 
-    button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
+    button.action:hover{ transform: translateY(-1px); }
+    button.action:disabled{ opacity: .40; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    .primary{
+      color: #0b1020;
+      background: linear-gradient(135deg, #93c5fd, #c4b5fd);
+      border: none;
+      box-shadow: 0 10px 22px rgba(147,197,253,0.22);
     }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      font-weight: 950;
+      font-size: 16px;
+      cursor:pointer;
+      user-select:none;
+      white-space: nowrap;
+      color: var(--ink);
     }
 
-    .secondary {
-      background: #e5e7eb;
-      color: #0f172a;
-      box-shadow: none;
-    }
-
-    .status {
-      padding: 12px 18px;
-      background: #eef2ff;
+    .switch{
+      width: 48px;
+      height: 26px;
       border-radius: 999px;
-      font-size: clamp(14px, 1.4vw, 18px);
-      font-weight: 600;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
+      background: rgba(255,255,255,0.18);
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.16);
+      flex: 0 0 auto;
+    }
+    .knob{
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      transition: left .18s ease;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.30);
+    }
+    body.light .knob{ left: 24px; }
+
+    .status{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(147,197,253,0.22);
+      background: rgba(255,255,255,0.07);
+      min-width: 0;
+    }
+
+    .ring{
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: conic-gradient(rgba(147,197,253,0.95) var(--p, 0%), rgba(255,255,255,0.10) 0);
+      display:grid;
+      place-items:center;
+      flex: 0 0 auto;
+      box-shadow: inset 0 0 0 7px rgba(0,0,0,0.18);
+    }
+
+    .ringInner{
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.90);
+      color: #0b1020;
+      display:grid;
+      place-items:center;
+      font-weight: 950;
+      font-size: 13px;
+    }
+
+    .statusText{
+      display:flex;
+      flex-direction:column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .meta{
+      font-weight: 950;
+      font-size: 15px;
+      color: rgba(226,232,240,0.95);
+    }
+
+    .current{
+      font-weight: 950;
+      font-size: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 56vw;
+    }
+
+    @media (max-width: 860px){
+      body{ padding: 16px 12px 240px; }
+      .board{ width: min(96vw, 1400px); max-height: calc(100vh - 350px); }
+      .board img{ max-height: calc(100vh - 350px); }
+      .dock-inner{ grid-template-columns: 1fr; }
+      .current{ max-width: 84vw; }
+    }
+
+    /* Confetti */
+    #confetti{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99999;
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
     <h1>FinRL Learning Roadmap</h1>
 
-    <div class="board">
-      <img src="FinRL_Tutorials.png" alt="FinRL Tutorials Roadmap" />
+    <div class="board" id="board">
+      <img src="FinRL_Tutorials.png" alt="FinRL Roadmap" />
 
+      <svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline id="trailBase" fill="none" stroke="var(--trailBase)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <polyline id="trailProg" fill="none" stroke="var(--trailProg)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+
+      <div id="hotspots"></div>
       <div id="avatar" class="avatar">🧑‍🚀</div>
-      <div id="tooltip" class="tooltip"></div>
-    </div>
-
-    <div class="controls">
-      <button id="doneBtn">Done →</button>
-      <button id="resetBtn" class="secondary">Reset</button>
-      <div id="status" class="status"></div>
     </div>
   </div>
 
-  <script>
-    const steps = [
-      { name: "Start", x: 8.3, y: 85.8 },
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="btnRow">
+        <button id="backBtn" class="action">← Back</button>
+        <button id="doneBtn" class="action primary">Done →</button>
+        <button id="resetBtn" class="action">Reset</button>
 
-      { name: "Intro · StockTrading NeurIPS 2018", x: 23.0, y: 85.8 },
-      { name: "Intro · PortfolioAllocation NeurIPS 2020", x: 48.6, y: 85.8 },
-      { name: "Intro · StockTrading Fundamental", x: 74.8, y: 85.8 },
+        <div class="toggle" id="themeToggle" title="Toggle theme (T)">
+          <div class="switch"><div class="knob"></div></div>
+          <div>Theme</div>
+        </div>
+      </div>
 
-      { name: "Advance · PortfolioAllocation Explainable DRL", x: 74.8, y: 64.0 },
-      { name: "Advance · Compare ElegantRL / RLlib / SB3", x: 48.6, y: 64.0 },
-      { name: "Advance · Ensemble StockTrading ICAIF 2020", x: 22.6, y: 64.0 },
+      <div class="status" aria-live="polite">
+        <div class="ring" id="ring"><div class="ringInner" id="pct">0%</div></div>
+        <div class="statusText">
+          <div class="meta" id="meta">Stage 0 of 0</div>
+          <div class="current" id="current">Start</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-      { name: "Practical · PaperTrading Demo", x: 22.6, y: 44.2 },
-      { name: "Practical · MultiCrypto Trading", x: 48.6, y: 44.2 },
-      { name: "Practical · China A-Share Market", x: 74.8, y: 44.2 },
+<script>
+  const steps = [
+    { name: "Start", x: 8.3, y: 85.8, count: false },
 
-      { name: "Optimization · Hyperparameter Tuning Optuna", x: 74.5, y: 20.6 },
-      { name: "Optimization · Hyperparameter Tuning RayTune", x: 49.0, y: 20.6 },
-      { name: "Optimization · Weights & Bias + SB3", x: 23.4, y: 20.6 },
+    { name: "StockTrading NeurIPS 2018", x: 23.0, y: 85.8, count: true },
+    { name: "PortfolioAllocation NeurIPS 2020", x: 48.6, y: 85.8, count: true },
+    { name: "StockTrading Fundamental", x: 74.8, y: 85.8, count: true },
 
-      { name: "End", x: 8.3, y: 20.6 }
-    ];
+    { name: "Explainable DRL", x: 74.8, y: 64.0, count: true },
+    { name: "Compare RL Frameworks", x: 48.6, y: 64.0, count: true },
+    { name: "Ensemble ICAIF 2020", x: 22.6, y: 64.0, count: true },
 
-    const connectorX = { left: 11.0, right: 86.2 };
+    { name: "Paper Trading Demo", x: 22.6, y: 44.2, count: true },
+    { name: "Multi-Crypto Trading", x: 48.6, y: 44.2, count: true },
+    { name: "China A Share Market", x: 74.8, y: 44.2, count: true },
 
-    const avatar = document.getElementById("avatar");
-    const tooltip = document.getElementById("tooltip");
-    const doneBtn = document.getElementById("doneBtn");
-    const resetBtn = document.getElementById("resetBtn");
-    const status = document.getElementById("status");
+    { name: "Optuna Tuning", x: 74.5, y: 20.6, count: true },
+    { name: "RayTune Tuning", x: 49.0, y: 20.6, count: true },
+    { name: "W&B + SB3", x: 23.4, y: 20.6, count: true },
 
-    const STORAGE_KEY = "finrl_step_index_v2";
+    { name: "End", x: 8.3, y: 20.6, count: false }
+  ];
 
-    let index = (() => {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? Number(saved) : 0;
-    })();
+  const connectorX = { left: 11.0, right: 86.2 };
 
-    function setPos(x, y) {
-      avatar.style.left = x + "%";
-      avatar.style.top = y + "%";
-      tooltip.style.left = x + "%";
-      tooltip.style.top = y + "%";
+  const STORAGE_STEP  = "finrl_step_index_v10";
+  const STORAGE_THEME = "finrl_theme_v2";
+
+  const avatar = document.getElementById("avatar");
+  const hotspotsEl = document.getElementById("hotspots");
+
+  const trailBase = document.getElementById("trailBase");
+  const trailProg = document.getElementById("trailProg");
+
+  const backBtn  = document.getElementById("backBtn");
+  const doneBtn  = document.getElementById("doneBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const ring    = document.getElementById("ring");
+  const pct     = document.getElementById("pct");
+  const meta    = document.getElementById("meta");
+  const current = document.getElementById("current");
+
+  const themeToggle = document.getElementById("themeToggle");
+
+  let index = (() => {
+    const saved = Number(localStorage.getItem(STORAGE_STEP));
+    return Number.isFinite(saved) && saved >= 0 && saved < steps.length ? saved : 0;
+  })();
+
+  let animating = false;
+
+  function initTheme(){
+    const saved = localStorage.getItem(STORAGE_THEME);
+    document.body.classList.toggle("light", saved === "1");
+  }
+  initTheme();
+
+  function setPos(x, y){
+    avatar.style.left = x + "%";
+    avatar.style.top  = y + "%";
+  }
+
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  function totalCountStages(){ return steps.filter(s => s.count).length; }
+  function countedSoFar(i){ return steps.slice(0, i + 1).filter(s => s.count).length; }
+
+  function progressPercent(i){
+    const total = totalCountStages();
+    if (!total) return 0;
+    return Math.round((countedSoFar(i) / total) * 100);
+  }
+
+  function buildPath(from, to){
+    const dy = Math.abs(from.y - to.y);
+    if (dy < 2.0) return [{x: to.x, y: to.y}];
+    const side = from.x > 50 ? "right" : "left";
+    const cx = connectorX[side];
+    return [{x: cx, y: from.y}, {x: cx, y: to.y}, {x: to.x, y: to.y}];
+  }
+
+  function pointsToAttr(points){ return points.map(p => `${p.x},${p.y}`).join(" "); }
+
+  function buildFullTrailPoints(){
+    const pts = [];
+    for (let i = 0; i < steps.length; i++){
+      if (i === 0) pts.push({x: steps[i].x, y: steps[i].y});
+      else pts.push(...buildPath(steps[i-1], steps[i]));
     }
+    return pts;
+  }
 
-    function updateUI() {
-      tooltip.textContent = steps[index].name;
-      status.textContent = `${index + 1} / ${steps.length} — ${steps[index].name}`;
-      doneBtn.disabled = index === steps.length - 1;
-      localStorage.setItem(STORAGE_KEY, index);
+  function buildProgressTrailPoints(currIndex){
+    const pts = [];
+    for (let i = 0; i <= currIndex; i++){
+      if (i === 0) pts.push({x: steps[i].x, y: steps[i].y});
+      else pts.push(...buildPath(steps[i-1], steps[i]));
     }
+    return pts;
+  }
 
-    function sleep(ms) {
-      return new Promise(r => setTimeout(r, ms));
-    }
+  trailBase.setAttribute("points", pointsToAttr(buildFullTrailPoints()));
 
-    function path(from, to) {
-      if (Math.abs(from.y - to.y) < 2) return [to];
-      const side = from.x > 50 ? "right" : "left";
-      const cx = connectorX[side];
-      return [
-        { x: cx, y: from.y },
-        { x: cx, y: to.y },
-        to
-      ];
-    }
+  function updateTrail(){
+    trailProg.setAttribute("points", pointsToAttr(buildProgressTrailPoints(index)));
+  }
 
-    async function moveNext() {
-      const from = steps[index];
-      const to = steps[index + 1];
-      const p = path(from, to);
-      for (const pt of p) {
-        setPos(pt.x, pt.y);
-        await sleep(460);
+  function renderHotspots(){
+    hotspotsEl.innerHTML = "";
+    steps.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hotspot";
+      btn.style.left = s.x + "%";
+      btn.style.top  = s.y + "%";
+      btn.title = s.name;
+      btn.addEventListener("click", () => animateTo(i));
+      hotspotsEl.appendChild(btn);
+    });
+  }
+
+  function setButtonsEnabled(enabled){
+    resetBtn.disabled = !enabled;
+    backBtn.disabled  = !enabled || index === 0;
+    doneBtn.disabled  = !enabled || index === steps.length - 1;
+  }
+
+  function updateUI(){
+    const total = totalCountStages();
+    const done = countedSoFar(index);
+    const p = progressPercent(index);
+
+    ring.style.setProperty("--p", p + "%");
+    pct.textContent = p + "%";
+    meta.textContent = `Stage ${done} of ${total}`;
+    current.textContent = steps[index].name;
+
+    updateTrail();
+    localStorage.setItem(STORAGE_STEP, String(index));
+    setButtonsEnabled(!animating);
+  }
+
+  async function animateTo(targetIndex){
+    if (animating) return;
+    if (targetIndex === index) return;
+
+    animating = true;
+    setButtonsEnabled(false);
+
+    const from = steps[index];
+    const to = steps[targetIndex];
+    const path = buildPath(from, to);
+
+    try{
+      for (const p of path){
+        setPos(p.x, p.y);
+        await sleep(420);
       }
-      index++;
+      index = targetIndex;
+      updateUI();
+
+      if (index === steps.length - 1) blastConfetti();
+    } finally {
+      // SAFETY: always re-enable even if something goes wrong
+      animating = false;
       updateUI();
     }
+  }
 
-    doneBtn.onclick = () => moveNext();
-    resetBtn.onclick = () => {
-      index = 0;
-      setPos(steps[0].x, steps[0].y);
-      updateUI();
-    };
+  doneBtn.addEventListener("click", () => {
+    if (index < steps.length - 1) animateTo(index + 1);
+  });
 
-    // init
-    setPos(steps[index].x, steps[index].y);
+  backBtn.addEventListener("click", () => {
+    if (index > 0) animateTo(index - 1);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (animating) return;
+    index = 0;
+    setPos(steps[0].x, steps[0].y);
     updateUI();
-  </script>
+  });
+
+  themeToggle.addEventListener("click", () => {
+    const willBeLight = !document.body.classList.contains("light");
+    document.body.classList.toggle("light", willBeLight);
+    localStorage.setItem(STORAGE_THEME, willBeLight ? "1" : "0");
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "Enter"){
+      e.preventDefault();
+      if (index < steps.length - 1) animateTo(index + 1);
+    } else if (e.key === "ArrowLeft"){
+      e.preventDefault();
+      if (index > 0) animateTo(index - 1);
+    } else if (e.key.toLowerCase() === "r"){
+      e.preventDefault();
+      if (!animating){
+        index = 0;
+        setPos(steps[0].x, steps[0].y);
+        updateUI();
+      }
+    } else if (e.key.toLowerCase() === "t"){
+      e.preventDefault();
+      themeToggle.click();
+    }
+  });
+
+  // Safety: if tab visibility changes, ensure not stuck disabled
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden){
+      animating = false;
+      updateUI();
+    }
+  });
+
+  // Confetti
+  const confettiCanvas = document.getElementById("confetti");
+  const ctx = confettiCanvas.getContext("2d");
+
+  function resizeConfetti(){
+    const dpr = window.devicePixelRatio || 1;
+    confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+    confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+    confettiCanvas.style.width = window.innerWidth + "px";
+    confettiCanvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", () => { resizeConfetti(); updateTrail(); });
+  resizeConfetti();
+
+  function blastConfetti(){
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const pieces = [];
+    const N = 120;
+
+    for (let i = 0; i < N; i++){
+      pieces.push({
+        x: W * 0.5 + (Math.random() - 0.5) * 160,
+        y: H * 0.24 + (Math.random() - 0.5) * 70,
+        vx: (Math.random() - 0.5) * 8,
+        vy: Math.random() * 2.8 + 1.8,
+        r: Math.random() * 6 + 3,
+        a: Math.random() * Math.PI * 2,
+        va: (Math.random() - 0.5) * 0.22,
+        life: 160 + Math.random() * 40
+      });
+    }
+
+    let frame = 0;
+    function tick(){
+      frame++;
+      ctx.clearRect(0, 0, W, H);
+
+      for (const p of pieces){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.a += p.va;
+        p.life -= 1;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        const hue = (frame * 3 + (p.x + p.y)) % 360;
+        ctx.fillStyle = `hsl(${hue}, 90%, 60%)`;
+        ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+        ctx.restore();
+      }
+
+      if (pieces.some(p => p.life > 0) && frame < 260) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, W, H);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Init
+  renderHotspots();
+  setPos(steps[index].x, steps[index].y);
+  updateUI();
+</script>
 </body>
 </html>
